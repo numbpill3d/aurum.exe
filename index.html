@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURUM.EXE // THE GREAT WORK</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:         #050400;
+    --bg-panel:   #0a0800;
+    --bg-deep:    #020200;
+    --accent:     #c8a000;
+    --accent-dim: rgba(200,160,0,0.35);
+    --accent-glow:#ffd700;
+    --accent-burn:#ff6a00;
+    --text:       #e8d89a;
+    --text-muted: #7a6a30;
+    --border:     #4a3800;
+    --border-hot: #c8a000;
+    --crimson:    #8b0000;
+    --mercury:    #8888aa;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ======= THREE.JS BACKGROUND ======= */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ======= CRT OVERLAY ======= */
+  .crt-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.10) 2px,
+      rgba(0,0,0,0.10) 4px
+    );
+    animation: flicker 8s ease-in-out infinite;
+  }
+  .crt-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.65) 100%);
+  }
+  @keyframes flicker {
+    0%,100% { opacity: 1; }
+    92% { opacity: 1; }
+    93% { opacity: 0.97; }
+    94% { opacity: 1; }
+    97% { opacity: 0.98; }
+  }
+
+  /* ======= PAGE WRAPPER ======= */
+  #page {
+    position: relative;
+    z-index: 10;
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 0 16px 0;
+  }
+
+  /* ======= HEADER ======= */
+  #header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+  }
+  #header::before {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scanh 4s ease-in-out infinite;
+  }
+  @keyframes scanh {
+    0%,100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  #site-title {
+    font-family: 'Cinzel', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent-glow);
+    letter-spacing: 0.25em;
+    text-shadow: 0 0 20px var(--accent), 0 0 40px rgba(200,160,0,0.4);
+    line-height: 1;
+  }
+  #site-subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  /* ======= TRANSMUTATION CIRCLE NAV ======= */
+  #circle-nav-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 0 30px;
+    position: relative;
+  }
+
+  #circle-nav-wrap {
+    position: relative;
+    width: 380px;
+    height: 380px;
+    flex-shrink: 0;
+  }
+
+  #nav-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .nav-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    cursor: pointer;
+    z-index: 20;
+  }
+
+  .nav-node a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    width: 100%;
+    height: 100%;
+    gap: 3px;
+  }
+
+  .nav-node .node-glyph {
+    font-size: 22px;
+    color: var(--accent);
+    text-shadow: 0 0 8px var(--accent);
+    transition: color 80ms, text-shadow 80ms;
+    line-height: 1;
+  }
+
+  .nav-node .node-label {
+    font-family: 'VT323', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    transition: color 80ms;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .nav-node:hover .node-glyph {
+    color: var(--accent-glow);
+    text-shadow: 0 0 14px var(--accent-glow), 0 0 28px var(--accent);
+    animation: ignite 0.4s ease-out;
+  }
+  .nav-node:hover .node-label {
+    color: var(--accent);
+  }
+
+  @keyframes ignite {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.3); }
+    60% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+
+  /* Node positions on the circle */
+  .nav-node[data-pos="top"]          { top: 4%;  left: 50%; }
+  .nav-node[data-pos="top-right"]    { top: 22%; left: 85%; }
+  .nav-node[data-pos="right"]        { top: 56%; left: 94%; }
+  .nav-node[data-pos="bottom-right"] { top: 84%; left: 78%; }
+  .nav-node[data-pos="bottom-left"]  { top: 84%; left: 22%; }
+  .nav-node[data-pos="left"]         { top: 56%; left: 6%; }
+  .nav-node[data-pos="top-left"]     { top: 22%; left: 15%; }
+  .nav-node[data-pos="center"]       { top: 50%; left: 50%; }
+
+  .nav-node[data-pos="center"] .node-glyph { font-size: 30px; }
+  .nav-node[data-pos="center"] .node-label { font-size: 13px; letter-spacing: 0.2em; }
+
+  /* ======= SECTION DIVIDER CANVAS ======= */
+  .div-canvas-wrap {
+    width: 100%;
+    height: 70px;
+    margin: 8px 0;
+    position: relative;
+  }
+  .div-canvas-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* ======= MAIN LAYOUT ======= */
+  #main-layout {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 16px;
+    padding-bottom: 24px;
+  }
+
+  /* ======= SIDEBAR ======= */
+  #sidebar { display: flex; flex-direction: column; gap: 12px; }
+
+  .widget {
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    overflow: hidden;
+  }
+  .widget-titlebar {
+    background: var(--accent-dim);
+    border-bottom: 1px solid var(--border);
+    padding: 4px 8px;
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    color: var(--accent-glow);
+    letter-spacing: 0.15em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .widget-titlebar .win-controls {
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+  .widget-body { padding: 10px; }
+
+  /* Profile widget */
+  #profile-sigil {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 10px;
+    display: block;
+  }
+  .profile-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: var(--accent-glow);
+    text-align: center;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 8px var(--accent);
+  }
+  .profile-handle {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    margin: 2px 0 8px;
+    letter-spacing: 0.15em;
+  }
+  .profile-stats {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .stat-item { text-align: center; }
+  .stat-val { font-family: 'VT323', monospace; font-size: 20px; color: var(--accent); }
+  .stat-lbl { font-size: 10px; color: var(--text-muted); letter-spacing: 0.1em; }
+
+  /* Stage meter widget */
+  .stage-bar-wrap { margin: 6px 0; }
+  .stage-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .stage-bar-track {
+    height: 8px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .stage-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--crimson), var(--accent), var(--accent-glow));
+    position: relative;
+    transition: width 1s ease;
+  }
+  .stage-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: white;
+    opacity: 0.8;
+    animation: pulse-tip 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse-tip { 0%,100% { opacity: 0.8; } 50% { opacity: 0.2; } }
+
+  /* Quote widget */
+  .quote-box {
+    font-size: 12px;
+    color: var(--text-muted);
+    border-left: 2px solid var(--accent-dim);
+    padding-left: 8px;
+    line-height: 1.6;
+    font-style: normal;
+  }
+  .quote-attrib {
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--text-muted);
+    opacity: 0.7;
+    letter-spacing: 0.12em;
+  }
+
+  /* Visitor counter */
+  .counter-display {
+    font-family: 'VT323', monospace;
+    font-size: 28px;
+    color: var(--accent-glow);
+    text-shadow: 0 0 10px var(--accent);
+    letter-spacing: 0.2em;
+    text-align: center;
+    padding: 4px 0;
+  }
+  .counter-label { font-size: 10px; color: var(--text-muted); text-align: center; letter-spacing: 0.15em; }
+
+  /* ======= MAIN CONTENT ======= */
+  #main-content { display: flex; flex-direction: column; gap: 14px; }
+
+  /* Tab system */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    padding: 5px 18px;
+    cursor: pointer;
+    transition: color 80ms, background 80ms;
+    margin-bottom: -1px;
+  }
+  .tab-btn:hover { color: var(--accent); }
+  .tab-btn.active {
+    background: var(--bg-panel);
+    color: var(--accent-glow);
+    border-color: var(--border-hot);
+    border-bottom-color: var(--bg-panel);
+    text-shadow: 0 0 8px var(--accent);
+  }
+  .tab-panel { display: none; border: 1px solid var(--border); background: var(--bg-panel); padding: 16px; }
+  .tab-panel.active { display: block; }
+
+  /* Specimen jar content boxes */
+  .specimen-jar {
+    border: 1px solid var(--border);
+    background: var(--bg-deep);
+    position: relative;
+    padding: 0;
+    margin: 12px 0;
+  }
+  .jar-lid {
+    background: linear-gradient(90deg, var(--bg-deep), var(--accent-dim), var(--bg-deep));
+    border-bottom: 1px solid var(--border);
+    padding: 5px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .jar-label {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .jar-tag {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+  }
+  .jar-body { padding: 14px; }
+  .jar-body p { margin-bottom: 10px; font-size: 13px; line-height: 1.75; }
+  .jar-body p:last-child { margin-bottom: 0; }
+
+  /* Scrollbox */
+  .scrollbox {
+    max-height: 280px;
+    overflow-y: scroll;
+    padding-right: 4px;
+  }
+  .scrollbox::-webkit-scrollbar { width: 8px; }
+  .scrollbox::-webkit-scrollbar-track { background: var(--bg-deep); }
+  .scrollbox::-webkit-scrollbar-thumb { background: var(--accent-dim); border: 1px solid var(--accent); }
+  .scrollbox::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* Log entries */
+  .log-entry {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--bg-deep);
+    align-items: baseline;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-date { font-family: 'VT323', monospace; font-size: 14px; color: var(--accent); }
+  .log-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .log-text a { color: var(--accent); text-decoration: none; }
+  .log-text a:hover { color: var(--accent-glow); text-shadow: 0 0 6px var(--accent); }
+
+  /* Gallery grid - alchemical diagrams */
+  .diagram-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .diagram-cell {
+    aspect-ratio: 1/1;
+    border: 1px solid var(--border);
+    background: var(--bg-deep);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 80ms;
+  }
+  .diagram-cell:hover { border-color: var(--accent-glow); }
+  .diagram-cell:hover .cell-overlay { opacity: 1; transform: translateY(0); }
+  .diagram-cell:hover .cell-svg { filter: drop-shadow(0 0 6px var(--accent-glow)); }
+  .cell-svg { width: 70%; height: 70%; transition: filter 80ms; }
+  .cell-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    padding: 10px 8px 8px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 80ms, transform 80ms;
+  }
+  .cell-title { font-family: 'VT323', monospace; font-size: 14px; color: var(--accent-glow); }
+  .cell-cat { font-size: 10px; color: var(--text-muted); letter-spacing: 0.1em; }
+
+  /* About section */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 4px;
+  }
+
+  /* Correspondence table */
+  .corr-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .corr-table th {
+    text-align: left;
+    padding: 5px 10px;
+    background: var(--accent-dim);
+    color: var(--accent-glow);
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    border: 1px solid var(--border);
+  }
+  .corr-table td {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+  .corr-table tr:nth-child(even) td { background: rgba(200,160,0,0.04); }
+  .corr-table .elem-sym { color: var(--accent); font-family: 'VT323', monospace; font-size: 15px; }
+
+  /* ======= FOOTER — RITUAL APPARATUS ======= */
+  #footer {
+    position: relative;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+    padding: 0 0 20px;
+  }
+
+  #footer-canvas-wrap {
+    width: 100%;
+    height: 110px;
+    position: relative;
+  }
+  #footer-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  .footer-apparatus {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 0 8px;
+  }
+  .apparatus-left, .apparatus-right {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .apparatus-right { text-align: right; }
+  .apparatus-line {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+  }
+  .apparatus-center { text-align: center; }
+  .apparatus-sigil {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    color: var(--accent);
+    text-shadow: 0 0 12px var(--accent);
+    letter-spacing: 0.3em;
+  }
+  .apparatus-sub { font-size: 10px; color: var(--text-muted); letter-spacing: 0.2em; }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+  }
+  .footer-links a {
+    font-family: 'VT323', monospace;
+    font-size: 15px;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.15em;
+    transition: color 80ms;
+  }
+  .footer-links a:hover { color: var(--accent-glow); text-shadow: 0 0 6px var(--accent); }
+
+  /* Blinking cursor */
+  .blink { animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Text glow utility */
+  .glow { text-shadow: 0 0 8px var(--accent); }
+
+  /* Marquee strip */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-deep);
+    padding: 4px 0;
+    margin: 8px 0;
+  }
+  .marquee-inner {
+    display: inline-block;
+    white-space: nowrap;
+    animation: marquee 28s linear infinite;
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+  }
+  @keyframes marquee { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="crt-overlay"></div>
+
+<div id="page">
+
+  <!-- ===== HEADER ===== -->
+  <header id="header">
+    <div id="site-title">AURUM.EXE</div>
+    <div id="site-subtitle">// THE GREAT WORK // SOLVE ET COAGULA // v.XIII.0 //</div>
+  </header>
+
+  <!-- ===== MARQUEE ===== -->
+  <div class="marquee-wrap">
+    <span class="marquee-inner">
+      &nbsp;&nbsp;&nbsp;[NIGREDO] CALCINATION COMPLETE &nbsp;::&nbsp; [ALBEDO] PURIFICATION SEQUENCE INITIALIZED &nbsp;::&nbsp; [CITRINITAS] FERMENTATION AT 66.6% &nbsp;::&nbsp; [RUBEDO] TRANSMUTATION PENDING &nbsp;::&nbsp; PRIMA MATERIA LOCATED &nbsp;::&nbsp; PHILOSOPHER'S STONE STATUS: UNKNOWN &nbsp;::&nbsp; MERCURY.EXE RUNNING &nbsp;::&nbsp; SULPHUR.DAT LOADED &nbsp;::&nbsp; SALT.BIN CORRUPTED &nbsp;&nbsp;&nbsp;
+    </span>
+  </div>
+
+  <!-- ===== TRANSMUTATION CIRCLE NAV ===== -->
+  <section id="circle-nav-section">
+    <div id="circle-nav-wrap">
+      <canvas id="nav-canvas"></canvas>
+
+      <!-- Center: ENTER THE WORK -->
+      <div class="nav-node" data-pos="center">
+        <a href="#athanor">
+          <span class="nav-glyph node-glyph">&#9670;</span>
+          <span class="node-label">ATHANOR</span>
+        </a>
+      </div>
+
+      <!-- Outer ring: 7 planets / operations -->
+      <div class="nav-node" data-pos="top">
+        <a href="#about">
+          <span class="node-glyph">&#9737;</span>
+          <span class="node-label">SOL</span>
+        </a>
+      </div>
+      <div class="nav-node" data-pos="top-right">
+        <a href="#laboratory">
+          <span class="node-glyph">&#9794;</span>
+          <span class="node-label">MARS</span>
+        </a>
+      </div>
+      <div class="nav-node" data-pos="right">
+        <a href="#grimoire">
+          <span class="node-glyph">&#9791;</span>
+          <span class="node-label">MERCURY</span>
+        </a>
+      </div>
+      <div class="nav-node" data-pos="bottom-right">
+        <a href="#correspondence">
+          <span class="node-glyph">&#9792;</span>
+          <span class="node-label">VENUS</span>
+        </a>
+      </div>
+      <div class="nav-node" data-pos="bottom-left">
+        <a href="#gallery-tab">
+          <span class="node-glyph">&#9795;</span>
+          <span class="node-label">LUNA</span>
+        </a>
+      </div>
+      <div class="nav-node" data-pos="left">
+        <a href="#transmutation">
+          <span class="node-glyph">&#9796;</span>
+          <span class="node-label">SATURN</span>
+        </a>
+      </div>
+      <div class="nav-node" data-pos="top-left">
+        <a href="#connections">
+          <span class="node-glyph">&#9795;</span>
+          <span class="node-label">JUPITER</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION DIVIDER ===== -->
+  <div class="div-canvas-wrap" id="div1-wrap"><canvas id="div1-canvas"></canvas></div>
+
+  <!-- ===== MAIN LAYOUT ===== -->
+  <div id="main-layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside id="sidebar">
+
+      <!-- Profile Widget -->
+      <div class="widget">
+        <div class="widget-titlebar">
+          <span>[ ADEPT_PROFILE ]</span>
+          <span class="win-controls">- o x</span>
+        </div>
+        <div class="widget-body">
+          <!-- Inline SVG sigil avatar -->
+          <svg id="profile-sigil" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="36" fill="none" stroke="#4a3800" stroke-width="1"/>
+            <circle cx="40" cy="40" r="28" fill="none" stroke="#c8a000" stroke-width="0.8" opacity="0.6"/>
+            <polygon points="40,10 68,55 12,55" fill="none" stroke="#c8a000" stroke-width="1"/>
+            <polygon points="40,70 12,25 68,25" fill="none" stroke="#c8a000" stroke-width="1" opacity="0.5"/>
+            <circle cx="40" cy="40" r="6" fill="none" stroke="#ffd700" stroke-width="1.5"/>
+            <circle cx="40" cy="40" r="2" fill="#c8a000"/>
+            <!-- cardinal circuit nodes -->
+            <circle cx="40" cy="4" r="2" fill="#c8a000" opacity="0.8"/>
+            <circle cx="76" cy="40" r="2" fill="#c8a000" opacity="0.8"/>
+            <circle cx="40" cy="76" r="2" fill="#c8a000" opacity="0.8"/>
+            <circle cx="4" cy="40" r="2" fill="#c8a000" opacity="0.8"/>
+            <!-- circuit traces -->
+            <line x1="40" y1="4" x2="40" y2="12" stroke="#c8a000" stroke-width="0.8" opacity="0.5"/>
+            <line x1="76" y1="40" x2="68" y2="40" stroke="#c8a000" stroke-width="0.8" opacity="0.5"/>
+            <line x1="40" y1="76" x2="40" y2="68" stroke="#c8a000" stroke-width="0.8" opacity="0.5"/>
+            <line x1="4" y1="40" x2="12" y2="40" stroke="#c8a000" stroke-width="0.8" opacity="0.5"/>
+          </svg>
+          <div class="profile-name">HERMES_TRIS</div>
+          <div class="profile-handle">@aurum.neocities.org</div>
+          <div class="profile-stats">
+            <div class="stat-item">
+              <div class="stat-val">XIV</div>
+              <div class="stat-lbl">STAGE</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val">333</div>
+              <div class="stat-lbl">FORMULAE</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val">VII</div>
+              <div class="stat-lbl">METALS</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val">IV</div>
+              <div class="stat-lbl">PHASES</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transmutation Stage Widget -->
+      <div class="widget">
+        <div class="widget-titlebar">
+          <span>[ OPUS_STAGE ]</span>
+          <span class="win-controls">- o x</span>
+        </div>
+        <div class="widget-body">
+          <div class="stage-bar-wrap">
+            <div class="stage-bar-label"><span>NIGREDO</span><span style="color:var(--text-muted)">COMPLETE</span></div>
+            <div class="stage-bar-track"><div class="stage-bar-fill" style="width:100%"></div></div>
+          </div>
+          <div class="stage-bar-wrap">
+            <div class="stage-bar-label"><span>ALBEDO</span><span style="color:var(--text-muted)">COMPLETE</span></div>
+            <div class="stage-bar-track"><div class="stage-bar-fill" style="width:100%"></div></div>
+          </div>
+          <div class="stage-bar-wrap">
+            <div class="stage-bar-label"><span>CITRINITAS</span><span style="color:var(--accent)">88%</span></div>
+            <div class="stage-bar-track"><div class="stage-bar-fill" style="width:88%"></div></div>
+          </div>
+          <div class="stage-bar-wrap">
+            <div class="stage-bar-label"><span>RUBEDO</span><span style="color:var(--text-muted)">LOCKED</span></div>
+            <div class="stage-bar-track"><div class="stage-bar-fill" style="width:12%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quote Widget -->
+      <div class="widget">
+        <div class="widget-titlebar">
+          <span>[ APHORISM ]</span>
+          <span class="win-controls">- o x</span>
+        </div>
+        <div class="widget-body">
+          <div class="quote-box">
+            As above, so below, as within, so without — that the miracle of the One may be accomplished.
+          </div>
+          <div class="quote-attrib">-- EMERALD TABLET, HERMES TRISMEGISTUS</div>
+        </div>
+      </div>
+
+      <!-- Visitor counter -->
+      <div class="widget">
+        <div class="widget-titlebar">
+          <span>[ SOULS_WEIGHED ]</span>
+          <span class="win-controls">- o x</span>
+        </div>
+        <div class="widget-body">
+          <div class="counter-display" id="visitor-counter">004096</div>
+          <div class="counter-label">VISITORS TRANSMUTED</div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main id="main-content">
+
+      <!-- Tab system -->
+      <div id="athanor">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="openTab(event,'tab-about')">NIGREDO</button>
+          <button class="tab-btn" onclick="openTab(event,'tab-lab')">LABORATORY</button>
+          <button class="tab-btn" onclick="openTab(event,'tab-grimoire')">GRIMOIRE</button>
+          <button class="tab-btn" onclick="openTab(event,'tab-gallery')">DIAGRAMS</button>
+        </div>
+
+        <!-- ABOUT TAB -->
+        <div id="tab-about" class="tab-panel active" role="tabpanel">
+          <section id="about">
+            <div class="about-grid">
+              <div>
+                <div class="specimen-jar">
+                  <div class="jar-lid">
+                    <span class="jar-label">PRIMA MATERIA</span>
+                    <span class="jar-tag">specimen-001</span>
+                  </div>
+                  <div class="jar-body">
+                    <p>The Work began, as it always does, in darkness. Before gold there is lead. Before the philosopher's stone — raw, undifferentiated matter. The circuit remembers this. Every trace of copper on the board was once ore pulled screaming from the earth.</p>
+                    <p>This site is a laboratory. The diagrams are not metaphors. The symbols encode real operations performed on real materials — and the machines that draw them breathe the same fire as the athanor furnace, just colder.</p>
+                  </div>
+                </div>
+
+                <div class="specimen-jar" style="margin-top:12px">
+                  <div class="jar-lid">
+                    <span class="jar-label">OPERATIVE METHOD</span>
+                    <span class="jar-tag">specimen-002</span>
+                  </div>
+                  <div class="jar-body">
+                    <p>Calcination. Dissolution. Separation. Conjunction. Fermentation. Distillation. Coagulation.</p>
+                    <p>Seven operations. Seven metals. Seven planets. The number is not arbitrary — the correspondence runs through every layer of the real, from orbital mechanics to the oxidation states of lead into gold. The circuit board is the new mandala.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div id="about">
+                <div class="specimen-jar">
+                  <div class="jar-lid">
+                    <span class="jar-label">CURRENT WORK</span>
+                    <span class="jar-tag">specimen-003</span>
+                  </div>
+                  <div class="jar-body scrollbox">
+                    <p style="margin-bottom:14px"><span style="color:var(--accent);font-family:'VT323',monospace;font-size:16px">// ONGOING OPERATIONS //</span></p>
+                    <p>Mapping the circuit-mandala correspondence between classical alchemical notation and modern PCB layout conventions. The via is a portal. The trace is a path of intention. The ground plane is the void from which form emerges.</p>
+                    <p>Reconstruction of Paracelsian tria prima theory using signal processing as analogue — Mercury as carrier wave, Sulphur as modulation, Salt as substrate. Three components. One transmission.</p>
+                    <p>Cataloguing neon phosphorescence as a proxy for the ignis philosophicus — the philosophical fire that animates matter without consuming it. The cold light of the CRT was never just electrons hitting glass.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- LABORATORY TAB -->
+        <div id="tab-lab" class="tab-panel" role="tabpanel">
+          <section id="laboratory">
+            <div class="specimen-jar">
+              <div class="jar-lid">
+                <span class="jar-label">EXPERIMENT LOG</span>
+                <span class="jar-tag">lab-journal</span>
+              </div>
+              <div class="jar-body">
+                <div class="scrollbox">
+                  <div class="log-entry">
+                    <div class="log-date">[2025.10.31]</div>
+                    <div class="log-text">Successful calcination of antimony sulfide. Sample retained reddish-black residue matching historical descriptions. Circuit analog: thermal runaway in feedback amplifier. <a href="#laboratory">[ VIEW NOTES ]</a></div>
+                  </div>
+                  <div class="log-entry">
+                    <div class="log-date">[2025.11.08]</div>
+                    <div class="log-text">Dissolution stage complete. Lead acetate in acetic acid produced the expected sweet-toxic transparency. The substrate disappears but the pattern holds. <a href="#laboratory">[ VIEW NOTES ]</a></div>
+                  </div>
+                  <div class="log-entry">
+                    <div class="log-date">[2025.11.22]</div>
+                    <div class="log-text">Separation achieved via fractional distillation. Three distinct fractions isolated. The mercury fraction glows under UV illumination — not predicted by the theory. Recording anomaly. <a href="#laboratory">[ VIEW NOTES ]</a></div>
+                  </div>
+                  <div class="log-entry">
+                    <div class="log-date">[2025.12.03]</div>
+                    <div class="log-text">Conjunction of opposing tinctures produced violent exotherm. Temperature exceeded safe range. Sample destroyed. Beginning again. The Work requires patience above all compounds. <a href="#laboratory">[ VIEW NOTES ]</a></div>
+                  </div>
+                  <div class="log-entry">
+                    <div class="log-date">[2026.01.14]</div>
+                    <div class="log-text">Fermentation batch three showing correct coloration progression. Night→White→Yellow→Red. The rainbow sequence holds. Temperature gradient critical between 37-42C. <a href="#laboratory">[ VIEW NOTES ]</a></div>
+                  </div>
+                  <div class="log-entry">
+                    <div class="log-date">[2026.02.28]</div>
+                    <div class="log-text">Distillation of the fermented matter yielding a phosphorescent oil. Not documented in any classical text. Emitting at 528nm under darkness. The anomaly becomes the center of the Work. <a href="#laboratory">[ VIEW NOTES ]</a></div>
+                  </div>
+                  <div class="log-entry">
+                    <div class="log-date">[2026.03.10]</div>
+                    <div class="log-text">Coagulation stage initiated. The oil solidifies at temperatures below 12C. Surface texture matches the historical description of the Stone — but color is wrong. Deep green instead of red. Continuing. <a href="#laboratory">[ VIEW NOTES ]</a></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="specimen-jar" id="transmutation">
+              <div class="jar-lid">
+                <span class="jar-label">ACTIVE FORMULAE</span>
+                <span class="jar-tag">formulae-bank</span>
+              </div>
+              <div class="jar-body">
+                <table class="corr-table">
+                  <thead>
+                    <tr><th>FORMULA</th><th>OPERATION</th><th>STATUS</th><th>NOTES</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="elem-sym">Pb&#8594;Au</td><td>Primary Transmutation</td><td style="color:var(--text-muted)">THEORETICAL</td><td>Requires Stone</td></tr>
+                    <tr><td class="elem-sym">Hg+S</td><td>Cinnabar Synthesis</td><td style="color:#88ff88">COMPLETE</td><td>Batch IV verified</td></tr>
+                    <tr><td class="elem-sym">Fe&#8594;Sb</td><td>Metallic Regulus</td><td style="color:var(--accent)">ACTIVE</td><td>Third attempt</td></tr>
+                    <tr><td class="elem-sym">H&#8322;O+Sol</td><td>Solar Water</td><td style="color:var(--accent)">ACTIVE</td><td>Dew collection</td></tr>
+                    <tr><td class="elem-sym">Sal+Nit</td><td>Spiritus Mundi</td><td style="color:var(--crimson)">FAILED</td><td>Temperature error</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- GRIMOIRE TAB -->
+        <div id="tab-grimoire" class="tab-panel" role="tabpanel">
+          <section id="grimoire">
+            <div class="specimen-jar">
+              <div class="jar-lid">
+                <span class="jar-label">TEXTS & EXCERPTS</span>
+                <span class="jar-tag">grimoire-vol-I</span>
+              </div>
+              <div class="jar-body scrollbox">
+                <p style="color:var(--accent-glow);font-family:'Cinzel',serif;font-size:15px;margin-bottom:12px">THE CIRCUIT EMERALD TABLET</p>
+                <p>True it is, without falsehood, certain and most true — that which is above is like to that which is below, and that which is below is like to that which is above, to accomplish the miracles of one thing. The trace follows the schematic. The current follows the trace. The circuit accomplishes the thing the diagram intended.</p>
+                <p>And as all things were made from one, by the consideration of one — so all things arose from this one thing by adaptation. The breadboard is the prima materia. Every component a distillation of specific function from the chaotic mass of conductive ore.</p>
+                <p style="color:var(--accent-glow);font-family:'Cinzel',serif;font-size:15px;margin:16px 0 12px">ON THE SEVEN OPERATIONS AS CIRCUIT EVENTS</p>
+                <p>Calcination corresponds to thermal stress testing — burning away the weak solder joints, the false connections, leaving only what genuinely conducts. The board that survives the oven is the board that has undergone the first purification.</p>
+                <p>Dissolution is the acid bath — the chemical stripping of the copper layer back to the laminate substrate. The designer must understand that every trace they lay will, in time, be dissolved. Impermanence is the second lesson of the Work.</p>
+                <p>Separation occurs at the test bench. Each signal path isolated and measured independently. The oscilloscope shows you the soul of the signal — its shape, its purity, its harmonics. What is mixed in manufacture is separated in measurement.</p>
+              </div>
+            </div>
+
+            <div class="specimen-jar" id="connections" style="margin-top:12px">
+              <div class="jar-lid">
+                <span class="jar-label">EXTERNAL SANCTUARIES</span>
+                <span class="jar-tag">links</span>
+              </div>
+              <div class="jar-body">
+                <div class="log-entry">
+                  <div class="log-date" style="font-size:20px">&#9670;</div>
+                  <div class="log-text"><a href="https://neocities.org" target="_blank">NEOCITIES.ORG</a> — the modern hermetic lodge</div>
+                </div>
+                <div class="log-entry">
+                  <div class="log-date" style="font-size:20px">&#9670;</div>
+                  <div class="log-text"><a href="https://archive.org" target="_blank">INTERNET ARCHIVE</a> — the akashic library</div>
+                </div>
+                <div class="log-entry">
+                  <div class="log-date" style="font-size:20px">&#9670;</div>
+                  <div class="log-text"><a href="https://yesterweb.org" target="_blank">YESTERWEB</a> — the old web, remembered</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- DIAGRAMS/GALLERY TAB -->
+        <div id="tab-gallery" class="tab-panel" role="tabpanel">
+          <section id="gallery-tab">
+            <div id="correspondence">
+              <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;letter-spacing:0.1em">// ALCHEMICAL DIAGRAMS REINTERPRETED AS CIRCUIT SCHEMATICS //</p>
+            </div>
+            <div class="diagram-grid">
+
+              <!-- SVG diagram cells - inline vector alchemical art -->
+              <div class="diagram-cell">
+                <svg class="cell-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" r="45" fill="none" stroke="#4a3800" stroke-width="1"/>
+                  <polygon points="50,12 84,68 16,68" fill="none" stroke="#c8a000" stroke-width="1.5"/>
+                  <polygon points="50,88 16,32 84,32" fill="none" stroke="#c8a000" stroke-width="1" opacity="0.6"/>
+                  <circle cx="50" cy="50" r="8" fill="none" stroke="#ffd700" stroke-width="1.5"/>
+                  <circle cx="50" cy="12" r="3" fill="#c8a000"/>
+                  <circle cx="84" cy="68" r="3" fill="#c8a000"/>
+                  <circle cx="16" cy="68" r="3" fill="#c8a000"/>
+                  <circle cx="50" cy="88" r="3" fill="#c8a000" opacity="0.5"/>
+                  <circle cx="16" cy="32" r="3" fill="#c8a000" opacity="0.5"/>
+                  <circle cx="84" cy="32" r="3" fill="#c8a000" opacity="0.5"/>
+                </svg>
+                <div class="cell-overlay">
+                  <div class="cell-title">HEXAGRAM PRIMARY</div>
+                  <div class="cell-cat">CONJUNCTION MANDALA</div>
+                </div>
+              </div>
+
+              <div class="diagram-cell">
+                <svg class="cell-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="10" y="10" width="80" height="80" fill="none" stroke="#4a3800" stroke-width="1"/>
+                  <rect x="20" y="20" width="60" height="60" fill="none" stroke="#c8a000" stroke-width="1" transform="rotate(45 50 50)"/>
+                  <circle cx="50" cy="50" r="20" fill="none" stroke="#c8a000" stroke-width="1"/>
+                  <line x1="10" y1="50" x2="90" y2="50" stroke="#c8a000" stroke-width="0.8" opacity="0.5"/>
+                  <line x1="50" y1="10" x2="50" y2="90" stroke="#c8a000" stroke-width="0.8" opacity="0.5"/>
+                  <circle cx="50" cy="50" r="4" fill="#ffd700"/>
+                  <circle cx="10" cy="10" r="2.5" fill="#c8a000"/>
+                  <circle cx="90" cy="10" r="2.5" fill="#c8a000"/>
+                  <circle cx="10" cy="90" r="2.5" fill="#c8a000"/>
+                  <circle cx="90" cy="90" r="2.5" fill="#c8a000"/>
+                </svg>
+                <div class="cell-overlay">
+                  <div class="cell-title">SQUARED CIRCLE</div>
+                  <div class="cell-cat">QUADRATURE SCHEMA</div>
+                </div>
+              </div>
+
+              <div class="diagram-cell">
+                <svg class="cell-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="#4a3800" stroke-width="1"/>
+                  <circle cx="50" cy="50" r="28" fill="none" stroke="#4a3800" stroke-width="0.8"/>
+                  <circle cx="50" cy="50" r="14" fill="none" stroke="#c8a000" stroke-width="1"/>
+                  <!-- Ouroboros style -->
+                  <path d="M50,8 C78,8 92,28 92,50 C92,72 78,92 50,92 C22,92 8,72 8,50 C8,28 22,8 50,8" fill="none" stroke="#c8a000" stroke-width="1.5" stroke-dasharray="4,3"/>
+                  <polygon points="50,8 54,16 46,16" fill="#c8a000"/>
+                  <circle cx="50" cy="50" r="5" fill="none" stroke="#ffd700" stroke-width="1.5"/>
+                </svg>
+                <div class="cell-overlay">
+                  <div class="cell-title">OUROBOROS LOOP</div>
+                  <div class="cell-cat">FEEDBACK TOPOLOGY</div>
+                </div>
+              </div>
+
+              <div class="diagram-cell">
+                <svg class="cell-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Mercury symbol reinterpreted as circuit -->
+                  <circle cx="50" cy="30" r="18" fill="none" stroke="#c8a000" stroke-width="1.5"/>
+                  <line x1="50" y1="48" x2="50" y2="80" stroke="#c8a000" stroke-width="1.5"/>
+                  <line x1="34" y1="65" x2="66" y2="65" stroke="#c8a000" stroke-width="1.5"/>
+                  <line x1="40" y1="75" x2="60" y2="75" stroke="#c8a000" stroke-width="1"/>
+                  <!-- circuit nodes -->
+                  <circle cx="50" cy="12" r="3" fill="#ffd700"/>
+                  <circle cx="68" cy="30" r="2" fill="#c8a000" opacity="0.7"/>
+                  <circle cx="32" cy="30" r="2" fill="#c8a000" opacity="0.7"/>
+                  <path d="M50,12 L50,18" stroke="#c8a000" stroke-width="0.8" opacity="0.6"/>
+                </svg>
+                <div class="cell-overlay">
+                  <div class="cell-title">MERCURY GLYPH</div>
+                  <div class="cell-cat">CARRIER WAVE NODE</div>
+                </div>
+              </div>
+
+              <div class="diagram-cell">
+                <svg class="cell-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Five-fold transmutation circle -->
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="#4a3800" stroke-width="1"/>
+                  <polygon points="50,10 85,74 15,74" fill="none" stroke="#c8a000" stroke-width="1.5"/>
+                  <line x1="50" y1="10" x2="50" y2="90" stroke="#c8a000" stroke-width="0.7" opacity="0.4"/>
+                  <line x1="8" y1="50" x2="92" y2="50" stroke="#c8a000" stroke-width="0.7" opacity="0.4"/>
+                  <circle cx="50" cy="50" r="16" fill="rgba(200,160,0,0.05)" stroke="#c8a000" stroke-width="1"/>
+                  <circle cx="50" cy="10" r="3" fill="#c8a000"/>
+                  <circle cx="85" cy="74" r="3" fill="#c8a000"/>
+                  <circle cx="15" cy="74" r="3" fill="#c8a000"/>
+                  <text x="50" y="55" text-anchor="middle" fill="#ffd700" font-size="14" font-family="Cinzel,serif">&#916;</text>
+                </svg>
+                <div class="cell-overlay">
+                  <div class="cell-title">FIRE TRIANGLE</div>
+                  <div class="cell-cat">SULPHUR IGNITION MAP</div>
+                </div>
+              </div>
+
+              <div class="diagram-cell">
+                <svg class="cell-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Cross of elements with circuit nodes -->
+                  <rect x="8" y="8" width="84" height="84" fill="none" stroke="#4a3800" stroke-width="1"/>
+                  <line x1="50" y1="8" x2="50" y2="92" stroke="#c8a000" stroke-width="1.5"/>
+                  <line x1="8" y1="50" x2="92" y2="50" stroke="#c8a000" stroke-width="1.5"/>
+                  <circle cx="50" cy="50" r="12" fill="none" stroke="#ffd700" stroke-width="1.5"/>
+                  <circle cx="50" cy="8" r="3" fill="#c8a000"/>
+                  <circle cx="92" cy="50" r="3" fill="#c8a000"/>
+                  <circle cx="50" cy="92" r="3" fill="#c8a000"/>
+                  <circle cx="8" cy="50" r="3" fill="#c8a000"/>
+                  <!-- quadrant labels -->
+                  <text x="28" y="36" text-anchor="middle" fill="#c8a000" font-size="10" opacity="0.7" font-family="Cinzel,serif">FIRE</text>
+                  <text x="72" y="36" text-anchor="middle" fill="#c8a000" font-size="10" opacity="0.7" font-family="Cinzel,serif">AIR</text>
+                  <text x="28" y="72" text-anchor="middle" fill="#c8a000" font-size="10" opacity="0.7" font-family="Cinzel,serif">EARTH</text>
+                  <text x="72" y="72" text-anchor="middle" fill="#c8a000" font-size="10" opacity="0.7" font-family="Cinzel,serif">WATER</text>
+                </svg>
+                <div class="cell-overlay">
+                  <div class="cell-title">ELEMENTAL CROSS</div>
+                  <div class="cell-cat">FOUR-PATH JUNCTION</div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Correspondence table -->
+            <div class="specimen-jar" id="correspondence" style="margin-top:14px">
+              <div class="jar-lid">
+                <span class="jar-label">PLANETARY CORRESPONDENCES</span>
+                <span class="jar-tag">lookup-table</span>
+              </div>
+              <div class="jar-body">
+                <table class="corr-table">
+                  <thead>
+                    <tr><th>PLANET</th><th>METAL</th><th>OPERATION</th><th>CIRCUIT ANALOG</th><th>COLOR</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Sol &#9737;</td><td class="elem-sym">Aurum (Au)</td><td>Projection</td><td>Signal output</td><td style="color:#ffd700">Gold</td></tr>
+                    <tr><td>Luna &#9790;</td><td class="elem-sym">Argentum (Ag)</td><td>Dissolution</td><td>Ground plane</td><td style="color:#d0d0e0">Silver</td></tr>
+                    <tr><td>Mercury &#9791;</td><td class="elem-sym">Hydrargyrum</td><td>Circulation</td><td>Carrier wave</td><td style="color:#8888aa">Quicksilver</td></tr>
+                    <tr><td>Venus &#9792;</td><td class="elem-sym">Cuprum (Cu)</td><td>Conjunction</td><td>Trace routing</td><td style="color:#c87040">Copper</td></tr>
+                    <tr><td>Mars &#9794;</td><td class="elem-sym">Ferrum (Fe)</td><td>Calcination</td><td>Thermal burn-in</td><td style="color:#c84040">Iron-red</td></tr>
+                    <tr><td>Jupiter &#9795;</td><td class="elem-sym">Stannum (Sn)</td><td>Multiplication</td><td>Solder joint</td><td style="color:#a0a0b0">Pewter</td></tr>
+                    <tr><td>Saturn &#9796;</td><td class="elem-sym">Plumbum (Pb)</td><td>Putrefaction</td><td>Substrate base</td><td style="color:#606070">Lead-dark</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div><!-- end #athanor tabs -->
+
+    </main>
+  </div><!-- end #main-layout -->
+
+  <!-- ===== FOOTER DIVIDER CANVAS ===== -->
+  <div class="div-canvas-wrap" id="div2-wrap"><canvas id="div2-canvas"></canvas></div>
+
+  <!-- ===== FOOTER RITUAL APPARATUS ===== -->
+  <footer id="footer">
+    <div id="footer-canvas-wrap"><canvas id="footer-canvas"></canvas></div>
+    <div class="footer-apparatus">
+      <div class="apparatus-left">
+        <div class="apparatus-line">VESSEL: ATHANOR_MK7</div>
+        <div class="apparatus-line">FUEL: PHILOSOPHICAL_FIRE</div>
+        <div class="apparatus-line">BELLOWS: AUTOMATIC</div>
+        <div class="apparatus-line">TEMP: 333° CELSIUS</div>
+      </div>
+      <div class="apparatus-center">
+        <div class="apparatus-sigil">&#9670; AURUM &#9670;</div>
+        <div class="apparatus-sub">MDXXVII // NEOCITIES // GREAT WORK</div>
+      </div>
+      <div class="apparatus-right">
+        <div class="apparatus-line">SESSION: [<span id="session-id">2C7F9A</span>]</div>
+        <div class="apparatus-line">UPTIME: <span id="uptime">00:00:00</span></div>
+        <div class="apparatus-line">OPUS_STATUS: PENDING<span class="blink">_</span></div>
+        <div class="apparatus-line">STONE_LOCATED: FALSE</div>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="#about">// ABOUT //</a>
+      <a href="#laboratory">// LABORATORY //</a>
+      <a href="#grimoire">// GRIMOIRE //</a>
+      <a href="#gallery-tab">// DIAGRAMS //</a>
+      <a href="https://neocities.org" target="_blank">// NEOCITIES //</a>
+    </div>
+  </footer>
+
+</div><!-- end #page -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ============================================================
+// MAIN BACKGROUND — CIRCUIT-BOARD MANDALA CRAWLER
+// ============================================================
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x050400, 1);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(0, 0, 60);
+
+  const gold = 0xc8a000;
+  const goldDim = 0x4a3800;
+  const goldHot = 0xffd700;
+
+  // --- CIRCUIT TRACE CRAWLERS ---
+  // Build a grid of PCB-style traces that pulse and glow
+  const traceGroup = new THREE.Group();
+  scene.add(traceGroup);
+
+  const traceCount = 80;
+  const traces = [];
+
+  function makeTrace() {
+    const points = [];
+    let x = (Math.random() - 0.5) * 160;
+    let y = (Math.random() - 0.5) * 120;
+    const len = 4 + Math.floor(Math.random() * 10);
+    for (let i = 0; i < len; i++) {
+      points.push(new THREE.Vector3(x, y, (Math.random() - 0.5) * 2));
+      // 90-degree only moves, PCB style
+      const dir = Math.floor(Math.random() * 4);
+      const step = 4 + Math.random() * 12;
+      if (dir === 0) x += step;
+      else if (dir === 1) x -= step;
+      else if (dir === 2) y += step;
+      else y -= step;
+    }
+    const geom = new THREE.BufferGeometry().setFromPoints(points);
+    const bright = Math.random() > 0.85;
+    const mat = new THREE.LineBasicMaterial({
+      color: bright ? goldHot : goldDim,
+      transparent: true,
+      opacity: bright ? 0.5 + Math.random() * 0.5 : 0.08 + Math.random() * 0.2
+    });
+    const line = new THREE.Line(geom, mat);
+    const speed = 0.002 + Math.random() * 0.008;
+    const phase = Math.random() * Math.PI * 2;
+    traces.push({ line, speed, phase, bright });
+    traceGroup.add(line);
+    // End node
+    const nodeMat = new THREE.MeshBasicMaterial({ color: bright ? goldHot : gold, transparent: true, opacity: bright ? 0.9 : 0.3 });
+    const nodeGeom = new THREE.CircleGeometry(bright ? 0.4 : 0.25, 6);
+    const node = new THREE.Mesh(nodeGeom, nodeMat);
+    const lastPt = points[points.length - 1];
+    node.position.set(lastPt.x, lastPt.y, lastPt.z);
+    traceGroup.add(node);
+  }
+
+  for (let i = 0; i < traceCount; i++) makeTrace();
+
+  // --- CIRCUIT MANDALA RINGS ---
+  const mandalaGroup = new THREE.Group();
+  scene.add(mandalaGroup);
+  mandalaGroup.position.set(0, 0, -5);
+
+  const ringRadii = [8, 16, 24, 32, 42];
+  ringRadii.forEach((r, i) => {
+    const segs = 128;
+    const ringGeom = new THREE.BufferGeometry();
+    const pts = [];
+    for (let j = 0; j <= segs; j++) {
+      const a = (j / segs) * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0));
+    }
+    ringGeom.setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({
+      color: i === 4 ? goldHot : gold,
+      transparent: true,
+      opacity: i === 4 ? 0.25 : 0.12 - i * 0.015
+    });
+    mandalaGroup.add(new THREE.Line(ringGeom, mat));
+  });
+
+  // Radial spokes
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const spokeGeom = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(Math.cos(a) * 5, Math.sin(a) * 5, 0),
+      new THREE.Vector3(Math.cos(a) * 42, Math.sin(a) * 42, 0)
+    ]);
+    const mat = new THREE.LineBasicMaterial({ color: goldDim, transparent: true, opacity: 0.12 });
+    mandalaGroup.add(new THREE.Line(spokeGeom, mat));
+  }
+
+  // Hexagram at center
+  const hexPts = [];
+  for (let i = 0; i <= 7; i++) {
+    const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
+    hexPts.push(new THREE.Vector3(Math.cos(a) * 6, Math.sin(a) * 6, 0));
+  }
+  const hexGeom = new THREE.BufferGeometry().setFromPoints(hexPts);
+  mandalaGroup.add(new THREE.Line(hexGeom, new THREE.LineBasicMaterial({ color: goldHot, transparent: true, opacity: 0.35 })));
+
+  // Central glow sprite
+  const spriteMat = new THREE.SpriteMaterial({
+    color: goldHot,
+    transparent: true,
+    opacity: 0.12,
+    blending: THREE.AdditiveBlending
+  });
+  const glow = new THREE.Sprite(spriteMat);
+  glow.scale.set(50, 50, 1);
+  mandalaGroup.add(glow);
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.003;
+    mandalaGroup.rotation.z = t * 0.04;
+    traces.forEach(({ line, speed, phase, bright }) => {
+      line.material.opacity = bright
+        ? 0.4 + Math.sin(t * speed * 80 + phase) * 0.3
+        : 0.05 + Math.sin(t * speed * 40 + phase) * 0.08;
+    });
+    spriteMat.opacity = 0.08 + Math.sin(t * 0.7) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+// ============================================================
+// DIVIDER CANVASES — Oscilloscope alchemical waveform
+// ============================================================
+function initDivider(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  // Fall back to 2D for dividers
+  if (!gl) return;
+  canvas.width = canvas.offsetWidth || 800;
+  canvas.height = canvas.offsetHeight || 70;
+
+  const ctx2d = document.createElement('canvas');
+  ctx2d.width = canvas.width;
+  ctx2d.height = canvas.height;
+  const ctx = ctx2d.getContext('2d');
+
+  // Use THREE for the divider mini-scene
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(canvas.offsetWidth || 800, 70);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+  cam.position.z = 1;
+
+  const W = 200;
+  const waveGeom = new THREE.BufferGeometry();
+  const positions = new Float32Array(W * 3);
+  waveGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  waveGeom.setDrawRange(0, W);
+  const waveMat = new THREE.LineBasicMaterial({ color: 0xc8a000, transparent: true, opacity: 0.7 });
+  scene.add(new THREE.Line(waveGeom, waveMat));
+
+  let wt = 0;
+  function tick() {
+    requestAnimationFrame(tick);
+    wt += 0.04;
+    const pos = waveGeom.attributes.position;
+    for (let i = 0; i < W; i++) {
+      const x = (i / (W - 1)) * 2 - 1;
+      const y = Math.sin(i * 0.12 + wt) * 0.3
+              + Math.sin(i * 0.05 + wt * 1.3) * 0.15
+              + Math.sin(i * 0.25 + wt * 0.7) * 0.08;
+      pos.setXYZ(i, x, y, 0);
+    }
+    pos.needsUpdate = true;
+    renderer.render(scene, cam);
+  }
+  tick();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initDivider('div1-canvas');
+  initDivider('div2-canvas');
+});
+
+// ============================================================
+// FOOTER CANVAS — Ritual apparatus diagram (SVG-style 2D)
+// ============================================================
+(function() {
+  function initFooterCanvas() {
+    const wrap = document.getElementById('footer-canvas-wrap');
+    const canvas = document.getElementById('footer-canvas');
+    canvas.width = wrap.offsetWidth || 1060;
+    canvas.height = 110;
+    const ctx = canvas.getContext('2d');
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const gold = '#c8a000';
+    const goldDim = '#4a3800';
+    const goldHot = '#ffd700';
+
+    let t = 0;
+    function draw() {
+      requestAnimationFrame(draw);
+      ctx.clearRect(0, 0, W, H);
+      t += 0.015;
+
+      // Background
+      ctx.fillStyle = '#020200';
+      ctx.fillRect(0, 0, W, H);
+
+      // Horizontal rails
+      ctx.strokeStyle = goldDim;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, 20); ctx.lineTo(W, 20);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, H - 20); ctx.lineTo(W, H - 20);
+      ctx.stroke();
+
+      // Central apparatus — alembic distillation diagram
+      const cx = W / 2;
+      const cy = H / 2;
+
+      // Main vessel circle
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 1.2;
+      ctx.globalAlpha = 0.6 + Math.sin(t) * 0.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Inner glow
+      ctx.globalAlpha = 0.15 + Math.sin(t * 1.3) * 0.08;
+      ctx.fillStyle = goldHot;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Spoke lines radiating
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + t * 0.1;
+        ctx.strokeStyle = goldDim;
+        ctx.lineWidth = 0.8;
+        ctx.globalAlpha = 0.4;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30);
+        ctx.lineTo(cx + Math.cos(a) * W * 0.46, cy + Math.sin(a) * 35);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Horizontal connectors left/right
+      const tubeY = cy;
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 30, tubeY); ctx.lineTo(cx - 130, tubeY);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 30, tubeY); ctx.lineTo(cx + 130, tubeY);
+      ctx.stroke();
+
+      // Left/right vessels (small circles)
+      [-180, 180].forEach(offset => {
+        ctx.strokeStyle = gold;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx + offset, cy, 16, 0, Math.PI * 2);
+        ctx.stroke();
+        // inner pulse
+        ctx.globalAlpha = 0.08 + Math.abs(Math.sin(t * 1.5 + (offset > 0 ? 1 : 0))) * 0.15;
+        ctx.fillStyle = gold;
+        ctx.beginPath();
+        ctx.arc(cx + offset, cy, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      // Measurement tick marks along rails
+      for (let i = 0; i < 20; i++) {
+        const x = (i / 19) * W;
+        ctx.strokeStyle = goldDim;
+        ctx.lineWidth = 0.8;
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x, 20); ctx.lineTo(x, i % 4 === 0 ? 30 : 26);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, H - 20); ctx.lineTo(x, i % 4 === 0 ? H - 30 : H - 26);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Center symbol - animated rotation
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.3);
+      ctx.strokeStyle = goldHot;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.8;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 5, Math.sin(a) * 5);
+        ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+    draw();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFooterCanvas);
+  } else {
+    initFooterCanvas();
+  }
+})();
+
+// ============================================================
+// NAV CIRCLE CANVAS — draws the transmutation circle behind nav nodes
+// ============================================================
+(function() {
+  function initNavCircle() {
+    const canvas = document.getElementById('nav-canvas');
+    const W = 380; const H = 380;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const cx = W / 2, cy = H / 2;
+
+    const gold = '#c8a000';
+    const goldDim = '#4a3800';
+    const goldHot = '#ffd700';
+
+    let t = 0;
+    function draw() {
+      requestAnimationFrame(draw);
+      t += 0.008;
+      ctx.clearRect(0, 0, W, H);
+
+      // Outer rings
+      [158, 130, 100, 68].forEach((r, i) => {
+        ctx.strokeStyle = i === 0 ? gold : goldDim;
+        ctx.lineWidth = i === 0 ? 1.2 : 0.7;
+        ctx.globalAlpha = i === 0 ? 0.7 : 0.3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Rotating inner ring
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.4);
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 0.8;
+      ctx.globalAlpha = 0.4;
+      ctx.setLineDash([6, 8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 115, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Outer ring (reverse rotation)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-t * 0.15);
+      ctx.strokeStyle = goldHot;
+      ctx.lineWidth = 0.8;
+      ctx.globalAlpha = 0.25;
+      ctx.setLineDash([3, 12]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 155, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 7-pointed star lines (heptagram) — connecting nav nodes
+      const r = 150;
+      const nodeCount = 7;
+      const nodeAngles = [];
+      for (let i = 0; i < nodeCount; i++) {
+        nodeAngles.push(-Math.PI / 2 + (i / nodeCount) * Math.PI * 2);
+      }
+      // Heptagram: connect every 2nd node
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 0.7;
+      ctx.globalAlpha = 0.2;
+      for (let i = 0; i < nodeCount; i++) {
+        const j = (i + 2) % nodeCount;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(nodeAngles[i]) * r, cy + Math.sin(nodeAngles[i]) * r);
+        ctx.lineTo(cx + Math.cos(nodeAngles[j]) * r, cy + Math.sin(nodeAngles[j]) * r);
+        ctx.stroke();
+      }
+
+      // Radial spokes
+      ctx.globalAlpha = 0.15;
+      for (let i = 0; i < nodeCount; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(nodeAngles[i]) * r, cy + Math.sin(nodeAngles[i]) * r);
+        ctx.stroke();
+      }
+
+      // Node dots on circle
+      ctx.globalAlpha = 0.8;
+      nodeAngles.forEach(a => {
+        ctx.fillStyle = goldHot;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        // circuit stub
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6));
+        ctx.lineTo(cx + Math.cos(a) * (r - 14), cy + Math.sin(a) * (r - 14));
+        ctx.stroke();
+      });
+
+      // Pulsing center node
+      const pr = 10 + Math.sin(t * 2) * 3;
+      ctx.globalAlpha = 0.15 + Math.sin(t * 2) * 0.1;
+      ctx.fillStyle = goldHot;
+      ctx.beginPath();
+      ctx.arc(cx, cy, pr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.8;
+      ctx.strokeStyle = goldHot;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.globalAlpha = 1;
+    }
+    draw();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNavCircle);
+  } else {
+    initNavCircle();
+  }
+})();
+
+// ============================================================
+// TAB SYSTEM
+// ============================================================
+function openTab(e, id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  e.target.classList.add('active');
+}
+
+// ============================================================
+// UPTIME COUNTER
+// ============================================================
+(function() {
+  const start = Date.now();
+  function tick() {
+    const s = Math.floor((Date.now() - start) / 1000);
+    const h = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    const el = document.getElementById('uptime');
+    if (el) el.textContent = h + ':' + m + ':' + sec;
+  }
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
